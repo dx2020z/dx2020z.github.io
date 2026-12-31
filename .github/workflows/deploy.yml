@@ -1,4 +1,4 @@
-name: Deploy personal site to GitHub Pages
+name: Publish personal site migration notice
 on:
   push:
     branches: [main]
@@ -15,23 +15,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: npm
-      - name: Read Pages configuration
-        id: pages
-        uses: actions/configure-pages@v5
-      - run: npm ci
-      - run: npm test
-      - run: npm run check
-      - run: npm run build
-        env:
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/configure-pages@v5
+      - name: Prepare notice for the homepage and old bookmarks
+        run: |
+          grep -Fq '<a href="https://duanxiao.me/">' site-moved/index.html
+          mkdir -p "$RUNNER_TEMP/notice"
+          cp site-moved/index.html "$RUNNER_TEMP/notice/index.html"
+          cp site-moved/index.html "$RUNNER_TEMP/notice/404.html"
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: ${{ runner.temp }}/notice
   deploy:
     needs: build
     runs-on: ubuntu-latest
